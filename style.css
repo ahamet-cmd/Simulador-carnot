@@ -1,0 +1,544 @@
+/* =====================================================
+   CICLO DE CARNOT — Hoja de estilos
+   Paleta: fondo azul-noche | acento naranja-fuego | acento cian-hielo
+   Tipografía: Space Grotesk (UI) + JetBrains Mono (datos)
+   ===================================================== */
+
+/* ── Reset y variables ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Colores base */
+  --bg-void:    #050505;
+  --bg-dark:    #101010;
+  --bg-panel:   #181818;
+  --bg-card:    #222222;
+  --border:     #333333;
+
+  /* Acentos */
+  --hot:        #e63946;
+  --hot-dim:    rgba(230, 57, 70, 0.15);
+  --hot-glow:   rgba(230, 57, 70, 0.35);
+
+  --cold:       #f4a261;
+  --cold-dim:   rgba(244, 162, 97, 0.12);
+  --cold-glow:  rgba(244, 162, 97, 0.30);
+
+  --work:       #ffd166;
+  --work-dim:   rgba(255, 209, 102, 0.15);
+
+  /* Texto */
+  --text-primary:   #f1f1f1;
+  --text-secondary: #b0b0b0;
+  --text-mono:      #ffffff;
+
+  /* Tamaños */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
+
+html { font-size: 15px; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.55;
+}
+
+/* ── Tipografía utilitaria ── */
+.mono { font-family: 'JetBrains Mono', monospace; }
+sub { font-size: 0.72em; vertical-align: sub; }
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+.site-header {
+  background: linear-gradient(180deg, #0d1425 0%, var(--bg-void) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 2rem 1.25rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 120% at 50% -10%,
+    rgba(255,94,26,0.08) 0%,
+    rgba(0,200,255,0.05) 55%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+.header-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cold);
+  border: 1px solid rgba(0,200,255,0.3);
+  border-radius: 100px;
+  padding: 0.25rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+
+.header-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--hot) 0%, #ffd580 50%, var(--cold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-sub {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+}
+
+/* =====================================================
+   LAYOUT PRINCIPAL
+   ===================================================== */
+.main-layout {
+  display: grid;
+  grid-template-columns: 290px 1fr 250px;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+/* =====================================================
+   PANELES LATERALES
+   ===================================================== */
+.panel-controls,
+.panel-theory {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1.2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panel-theory {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+
+/* Sección dentro del panel */
+.control-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Modo toggle ── */
+.mode-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+
+.mode-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: color var(--trans);
+}
+
+.mode-btn:hover {
+  border-color: var(--cold);
+  color: var(--cold);
+}
+
+.mode-btn.active {
+  background: var(--cold-dim);
+  border-color: var(--cold);
+  color: var(--cold);
+  box-shadow: 0 0 16px var(--cold-glow);
+}
+
+/* ── Inputs ── */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.input-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.input-label.hot  { color: var(--hot); }
+.input-label.cold { color: var(--cold); }
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hot-dot  { background: var(--hot);  box-shadow: 0 0 6px var(--hot-glow); }
+.cold-dot { background: var(--cold); box-shadow: 0 0 6px var(--cold-glow); }
+
+.temp-input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color var(--trans), box-shadow var(--trans);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.temp-input::-webkit-outer-spin-button,
+.temp-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.temp-input:focus {
+  border-color: var(--cold);
+  box-shadow: 0 0 0 3px var(--cold-dim);
+}
+
+.temp-error {
+  font-size: 0.8rem;
+  color: #f87171;
+  background: rgba(248,113,113,0.1);
+  border: 1px solid rgba(248,113,113,0.3);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.7rem;
+}
+
+/* ── Botones ── */
+.btn-primary {
+  padding: 0.65rem 1rem;
+  background: linear-gradient(135deg, var(--cold) 0%, #0094cc 100%);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--bg-void);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity var(--trans), transform var(--trans);
+}
+
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.sim-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.sim-controls .reset { grid-column: 1 / -1; }
+
+.btn-sim {
+  padding: 0.55rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+
+.btn-sim:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn-sim.start:not(:disabled):hover { background: rgba(74,222,128,0.15); border-color: #4ade80; color: #4ade80; }
+.btn-sim.pause:not(:disabled):hover { background: var(--work-dim); border-color: var(--work); color: var(--work); }
+.btn-sim.reset:not(:disabled):hover  { background: rgba(251,191,36,0.12); border-color: #fbbf24; color: #fbbf24; }
+
+/* ── COP Cards ── */
+.cop-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cop-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  transition: border-color var(--trans), box-shadow var(--trans);
+}
+
+.cop-card.active-mode {
+  border-color: var(--cold);
+  box-shadow: 0 0 12px var(--cold-glow);
+}
+
+.cop-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.cop-formula {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin: 0.2rem 0 0.4rem;
+}
+
+.cop-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--cold);
+}
+
+/* ── Indicadores ── */
+.indicator-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.indicator-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.ind-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.ind-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ind-value.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.mode-tag {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  background: var(--cold-dim);
+  color: var(--cold);
+  border: 1px solid rgba(0,200,255,0.3);
+}
+
+/* =====================================================
+   ÁREA DE SIMULACIÓN (centro)
+   ===================================================== */
+.sim-area {
+  position: relative;
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 560px;
+}
+
+#sim-canvas {
+  display: block;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ── Etiquetas de flujo de energía ── */
+.flow-labels {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  max-width: 540px;
+  pointer-events: none;
+}
+
+.flow-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.flow-desc {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.75;
+  text-align: center;
+}
+
+.qh-label  { color: var(--hot); }
+.w-label   { color: var(--work); }
+.ql-label  { color: var(--cold); }
+
+/* ── Leyenda de modo ── */
+.mode-legend {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  max-width: 540px;
+  width: 100%;
+}
+
+.legend-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.legend-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.legend-text strong { color: var(--text-primary); }
+
+/* =====================================================
+   PANEL DE TEORÍA (derecha)
+   ===================================================== */
+.theory-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.theory-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--cold);
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-theory p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.panel-theory strong { color: var(--text-primary); }
+
+.formula-box {
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  text-align: center;
+}
+
+.formula {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--cold);
+}
+
+.eta-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--hot-dim);
+  border: 1px solid rgba(255,94,26,0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+}
+
+.eta-label { font-size: 0.8rem; color: var(--hot); font-weight: 600; }
+.eta-value { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--hot); }
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+.site-footer {
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 0.75rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+/* =====================================================
+   SCROLLBAR PERSONALIZADA
+   ===================================================== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #2a3f5f; }

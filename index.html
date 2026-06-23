@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciclo de Carnot — Simulación Interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== ENCABEZADO ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-badge">Termodinámica · CICLO DE CARNOT</div>
+      <h1 class="header-title">Refrigerador &amp; Bomba de Calor</h1>
+      <p class="header-sub">Simulación interactiva del ciclo reversible más eficiente</p>
+    </div>
+  </header>
+
+  <!-- ===== LAYOUT PRINCIPAL ===== -->
+  <main class="main-layout">
+
+    <!-- ─── COLUMNA IZQUIERDA: controles ─── -->
+    <aside class="panel-controls">
+
+      <!-- Selector de modo -->
+      <div class="control-section">
+        <span class="section-label">MODO DE OPERACIÓN</span>
+        <div class="mode-toggle">
+          <button id="btn-refrigerator" class="mode-btn active" data-mode="refrigerator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="2" width="18" height="20" rx="2"/><path d="M3 10h18"/><path d="M12 2v8"/></svg>
+            Refrigerador
+          </button>
+          <button id="btn-heatpump" class="mode-btn" data-mode="heatpump">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><path d="M5 5l14 14M19 5L5 19"/></svg>
+            Bomba de Calor
+          </button>
+        </div>
+      </div>
+
+      <!-- Inputs de temperatura -->
+      <div class="control-section">
+        <span class="section-label">TEMPERATURAS (Kelvin)</span>
+
+        <div class="input-group">
+          <label class="input-label hot" for="input-TH">
+            <span class="dot hot-dot"></span>T<sub>H</sub> — Foco caliente
+          </label>
+          <input id="input-TH" class="temp-input" type="number" value="400" min="1" step="1" />
+        </div>
+
+        <div class="input-group">
+          <label class="input-label cold" for="input-TL">
+            <span class="dot cold-dot"></span>T<sub>L</sub> — Foco frío
+          </label>
+          <input id="input-TL" class="temp-input" type="number" value="250" min="1" step="1" />
+        </div>
+
+        <p id="temp-error" class="temp-error" hidden>⚠ T<sub>L</sub> debe ser menor que T<sub>H</sub></p>
+
+        <button id="btn-update" class="btn-primary">Actualizar valores</button>
+      </div>
+
+      <!-- Controles de simulación -->
+      <div class="control-section">
+        <span class="section-label">SIMULACIÓN</span>
+        <div class="sim-controls">
+          <button id="btn-start" class="btn-sim start">▶ Iniciar</button>
+          <button id="btn-pause" class="btn-sim pause" disabled>⏸ Pausar</button>
+          <button id="btn-reset" class="btn-sim reset">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <!-- Indicadores COP -->
+      <div class="control-section">
+        <span class="section-label">COEFICIENTES DE RENDIMIENTO</span>
+        <div class="cop-cards">
+          <div class="cop-card" id="card-cop-r">
+            <div class="cop-label">COP Refrigerador</div>
+            <div class="cop-formula">T<sub>L</sub> / (T<sub>H</sub> − T<sub>L</sub>)</div>
+            <div class="cop-value" id="val-cop-r">—</div>
+          </div>
+          <div class="cop-card" id="card-cop-hp">
+            <div class="cop-label">COP Bomba de Calor</div>
+            <div class="cop-formula">T<sub>H</sub> / (T<sub>H</sub> − T<sub>L</sub>)</div>
+            <div class="cop-value" id="val-cop-hp">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicadores extra -->
+      <div class="control-section">
+        <span class="section-label">INDICADORES</span>
+        <div class="indicator-list">
+          <div class="indicator-row">
+            <span class="ind-label">ΔT</span>
+            <span class="ind-value mono" id="ind-dT">—</span>
+          </div>
+          <div class="indicator-row">
+            <span class="ind-label">v̄ caliente</span>
+            <span class="ind-value mono" id="ind-vH">—</span>
+          </div>
+          <div class="indicator-row">
+            <span class="ind-label">v̄ frío</span>
+            <span class="ind-value mono" id="ind-vL">—</span>
+          </div>
+          <div class="indicator-row">
+            <span class="ind-label">Modo activo</span>
+            <span class="ind-value mode-tag" id="ind-mode">Refrigerador</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ─── COLUMNA CENTRAL: canvas de simulación ─── -->
+    <section class="sim-area">
+      <canvas id="sim-canvas"></canvas>
+
+      <!-- Etiquetas flotantes de flujo de energía -->
+      <div class="flow-labels">
+        <div class="flow-label qh-label" id="label-QH">
+          Q<sub>H</sub>
+          <span class="flow-desc" id="desc-QH">Calor al foco caliente</span>
+        </div>
+        <div class="flow-label w-label" id="label-W">
+          W
+          <span class="flow-desc" id="desc-W">Trabajo suministrado</span>
+        </div>
+        <div class="flow-label ql-label" id="label-QL">
+          Q<sub>L</sub>
+          <span class="flow-desc" id="desc-QL">Calor del foco frío</span>
+        </div>
+      </div>
+
+      <!-- Leyenda de modo -->
+      <div class="mode-legend" id="mode-legend">
+        <div class="legend-icon ref-icon">❄</div>
+        <div class="legend-text" id="legend-text">
+          <strong>Modo Refrigerador:</strong> Se extrae calor del foco frío usando trabajo W, y se entrega Q<sub>H</sub> al foco caliente.
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── COLUMNA DERECHA: teoría ─── -->
+    <aside class="panel-theory">
+
+      <div class="theory-section">
+        <h3 class="theory-title">¿Qué es el ciclo de Carnot?</h3>
+        <p>El ciclo de Carnot es el ciclo termodinámico teórico más eficiente que puede operar entre dos temperaturas. Fue propuesto por Sadi Carnot en 1824 y representa el límite superior de eficiencia para cualquier máquina térmica.</p>
+      </div>
+
+      <div class="theory-section">
+        <h3 class="theory-title">Refrigerador de Carnot</h3>
+        <p>Opera en sentido inverso al ciclo directo. Consume trabajo <strong>W</strong> para extraer calor <strong>Q<sub>L</sub></strong> del espacio frío y rechazarlo como <strong>Q<sub>H</sub></strong> al ambiente caliente.</p>
+        <div class="formula-box">
+          <span class="formula">COP<sub>R</sub> = Q<sub>L</sub> / W = T<sub>L</sub> / (T<sub>H</sub> − T<sub>L</sub>)</span>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h3 class="theory-title">Bomba de Calor de Carnot</h3>
+        <p>Usa el mismo principio pero con foco en <strong>calentar</strong> el espacio de alta temperatura. El COP es siempre mayor que el del refrigerador en 1.</p>
+        <div class="formula-box">
+          <span class="formula">COP<sub>HP</sub> = Q<sub>H</sub> / W = T<sub>H</sub> / (T<sub>H</sub> − T<sub>L</sub>)</span>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h3 class="theory-title">Relación de energía</h3>
+        <div class="formula-box">
+          <span class="formula">Q<sub>H</sub> = Q<sub>L</sub> + W</span>
+        </div>
+        <p>Toda la energía se conserva: el calor entregado al foco caliente es la suma del calor extraído del frío más el trabajo eléctrico consumido.</p>
+      </div>
+
+      <div class="theory-section">
+        <h3 class="theory-title">Eficiencia de Carnot</h3>
+        <div class="formula-box">
+          <span class="formula">η = 1 − T<sub>L</sub> / T<sub>H</sub></span>
+        </div>
+        <div class="eta-display">
+          <span class="eta-label">η Carnot</span>
+          <span class="eta-value mono" id="val-eta">—</span>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- ===== PIE ===== -->
+  <footer class="site-footer">
+    <span>Simulación Ciclo de Carnot · Proyecto Universitario de Termodinámica</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
